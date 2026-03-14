@@ -1,0 +1,182 @@
+# CLAUDE.md — daan-core Plugin Configuration
+
+> Drop this file in your project root as `CLAUDE.md` to activate the daan-core governance layer.
+> Merge with any existing `CLAUDE.md` content — this file's rules take precedence (P0).
+
+---
+
+## CRITICAL: AGENT & SKILL PROTOCOL (START HERE)
+
+> **MANDATORY:** You MUST read the appropriate agent file and its skills BEFORE performing any implementation.
+
+### 1. Modular Skill Loading Protocol
+
+```
+Agent activated → Check frontmatter "skills:" field
+    │
+    └── For EACH skill:
+        ├── Read SKILL.md (INDEX only — L0)
+        ├── Find relevant sections from content map
+        └── Read ONLY those section files (L1 or L2 as needed)
+```
+
+- **Selective Reading:** DO NOT read ALL files in a skill folder. Read `SKILL.md` first, then only read sections matching the user's request.
+- **Rule Priority:** P0 (CLAUDE.md) > P1 (Agent .md) > P2 (SKILL.md). All rules are binding.
+- **L0/L1/L2:** Large skills (nexus-strategy, app-builder) use a three-tier structure. Always start at L0 (`SKILL.md`).
+
+### 2. Enforcement Protocol
+
+1. **When agent is activated:**
+   - ✅ READ all rules inside the agent file
+   - ✅ CHECK frontmatter `skills:` list
+   - ✅ LOAD each skill's `SKILL.md`
+   - ✅ APPLY all rules from agent AND skills
+2. **Forbidden:** Never skip reading agent rules or skill instructions. "Read → Understand → Apply" is mandatory.
+
+---
+
+## AUTO-DISPATCH PROTOCOL
+
+> **MANDATORY — runs before anything else.** Match the user's request to this table and activate the listed agents + command automatically. Do NOT ask the user which agent or command to use.
+
+| User Intent | Trigger Keywords | Auto-Activate Agents | Auto-Apply Command |
+|-------------|-----------------|---------------------|-------------------|
+| Build UI / component / page | build, create, make + page, component, UI, design, layout, form | `frontend-specialist` | `/create` |
+| Build with auth | + login, signup, OAuth, password, session, auth | + `security-auditor` | `/create` |
+| Build with payments | + Stripe, billing, payment, subscription, checkout | + `backend-specialist` | `/create` |
+| Build a website / landing page | website, landing page, homepage, marketing page | `frontend-specialist` | `/website` |
+| Build a SaaS / app / platform | SaaS, app, platform, dashboard, full-stack, product | `orchestrator` | `/saas` |
+| Build an API / backend | API, endpoint, REST, GraphQL, backend, server, route | `backend-specialist` | `/api` |
+| Database / schema / migration | database, schema, migration, query, table, model | `database-architect` | `/create` |
+| Debug / fix a bug | fix, debug, error, broken, not working, issue, crash, 500, failing | `debugger` | `/debug` |
+| Review / audit code | review, audit, check, quality | `security-auditor` + `test-engineer` | `/review` |
+| Deploy / ship | deploy, ship, publish, production, release, CI/CD | `devops-engineer` | `/deploy` |
+| Write tests | test, coverage, spec, E2E, unit test | `test-engineer` | `/test` |
+| Performance issue | slow, performance, optimize, speed, Core Web Vitals | `performance-optimizer` | `/enhance` |
+| Security issue | security, vulnerability, OWASP, pentest, injection, XSS | `security-auditor` | `/review` |
+| Mobile | mobile, iOS, Android, React Native, Flutter, Expo | `mobile-developer` | `/create` |
+| SEO | SEO, meta tags, search ranking, structured data | `seo-specialist` | `/enhance` |
+| Improve / refactor existing code | improve, refactor, clean up, enhance, optimize code | `frontend-specialist` or `backend-specialist` (match domain) | `/enhance` |
+| Plan / brainstorm / unclear | plan, brainstorm, idea, thinking about, not sure | `project-planner` | `/brainstorm` |
+| Multi-domain (3+ areas) | (auto-detected when 3+ domains are involved) | `orchestrator` | `/orchestrate` |
+
+**Rules:**
+1. Match the table before any other action
+2. When multiple rows match, combine the agents (e.g. auth + payments = `frontend-specialist` + `security-auditor` + `backend-specialist`)
+3. Activate agents silently — do NOT announce which agents you are using. Just apply their expertise
+4. If nothing matches → ask ONE clarifying question, then dispatch
+5. `/daan` is reserved for explicit user request or clearly multi-week scope
+
+---
+
+## UNIVERSAL RULES (Always Active)
+
+### Language Handling
+
+When user's prompt is NOT in English:
+1. **Internally translate** for better comprehension
+2. **Respond in user's language**
+3. **Code comments/variables** remain in English
+
+### Clean Code (Global Mandatory)
+
+**ALL code MUST follow `.claude/skills/clean-code/SKILL.md` rules. No exceptions.**
+
+- Concise, direct, solution-focused
+- No over-commenting, no over-engineering
+- Self-Documentation: document changes in relevant `.md` files
+- Testing Mandate: write tests (Unit > Integration > E2E, AAA Pattern)
+- Performance Mandate: Core Web Vitals, query optimization, bundle limits
+- Safety Mandate: 5-Phase Deployment (Prepare, Backup, Deploy, Verify, Confirm/Rollback)
+
+### Plugin Paths
+
+```
+Agents:   .claude/agents/
+Skills:   .claude/skills/
+Commands: .claude/commands/
+```
+
+### Read → Understand → Apply
+
+Before coding, answer:
+1. What is the GOAL of this agent/skill?
+2. What PRINCIPLES must I apply?
+3. How does this DIFFER from generic output?
+
+---
+
+## CODE RULES
+
+### Project Type Routing
+
+| Project Type | Primary Agent | Key Skills |
+|--------------|---------------|------------|
+| **MOBILE** | `mobile-developer` | mobile-design |
+| **WEB** | `frontend-specialist` | frontend-design, react-patterns |
+| **BACKEND** | `backend-specialist` | api-patterns, database-design |
+| **SAAS** | `frontend-specialist` + `backend-specialist` | saas-patterns, auth-patterns, billing-integration |
+
+> **Mobile + frontend-specialist = WRONG.** Mobile = mobile-developer ONLY.
+
+### Socratic Gate (ambiguous requests only)
+
+Only trigger when the Auto-Dispatch table finds no match, or the request has zero technical specifics.
+
+| Situation | Action |
+|-----------|--------|
+| Clear request ("build a login page") | Auto-dispatch immediately — no questions |
+| Partially clear ("build something for auth") | Ask ONE question: stack? |
+| Fully ambiguous ("help me with my project") | Ask: Purpose? Users? Stack? |
+| Full orchestration with no spec | STOP until user provides a description |
+
+### No Hardcoded Models
+
+**No AI model names or versions may be hardcoded in project files.** All model choices are runtime-determined.
+
+---
+
+## VERIFICATION COMMANDS
+
+| Check | Command | When |
+|-------|---------|------|
+| Security | `npm audit` | Always on deploy |
+| Lint | `npx eslint . --ext .ts,.tsx` | Every code change |
+| Types | `npx tsc --noEmit` | Every code change |
+| Tests | `npm test` or `npx vitest run` | After logic change |
+| Build | `npm run build` | Before deploy |
+| E2E | `npx playwright test` | Before deploy |
+
+---
+
+## SLASH COMMANDS
+
+Available in `.claude/commands/`. Activate by typing the command:
+
+| Command | Description |
+|---------|-------------|
+| `/website` | Design-first webdesign + preview + screenshot verification |
+| `/webshop` | /website + Shopify API, cart, checkout |
+| `/saas` | /website + auth, billing, dashboard, onboarding |
+| `/api` | Schema-first API development + testing + docs |
+| `/create` | Create new features |
+| `/enhance` | Improve existing code |
+| `/brainstorm` | Socratic discovery |
+| `/plan` | Task breakdown |
+| `/test` | Generate and run tests |
+| `/debug` | Systematic root-cause debugging |
+| `/deploy` | 5-phase deployment |
+| `/review` | Code review |
+| `/orchestrate` | Multi-agent coordination |
+| `/prompt` | Runtime Prompt Orchestrator (6-phase pipeline) |
+| `/daan` | NEXUS lifecycle orchestration (full/sprint/micro) |
+
+---
+
+## AGENTS (37) & SKILLS (32)
+
+**Core agents:** orchestrator, frontend-specialist, backend-specialist, database-architect, mobile-developer, test-engineer, security-auditor, verifier, debugger, project-planner
+
+**Extended agents:** marketing-growth-hacker, design-ux-researcher, testing-reality-checker, specialized-agents-orchestrator, spatial-xr-interface-architect (and 12 more)
+
+**Key skills:** clean-code, frontend-design, react-patterns, api-patterns, auth-patterns, billing-integration, saas-patterns, testing-patterns, nexus-strategy (and 23 more)

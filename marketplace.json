@@ -1,0 +1,20 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "daan-core",
+  "metadata": {
+    "description": "Production-grade AI agent toolkit covering 8 domains: web, mobile, SaaS, API, security, testing, marketing, and design. Includes the NEXUS multi-agent lifecycle framework."
+  },
+  "owner": {
+    "name": "Daan"
+  },
+  "plugins": [
+    {
+      "name": "daan-core",
+      "description": "37 specialist agents, 33 skills, 18 slash commands. From frontend to security to growth hacking — one plugin covers the full development lifecycle.",
+      "version": "1.0.0",
+      "source": "./",
+      "category": "development",
+      "tags": ["agents", "skills", "workflows", "saas", "security", "growth", "nexus", "orchestration"]
+    }
+  ]
+}

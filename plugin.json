@@ -1,0 +1,11 @@
+{
+  "name": "daan-core",
+  "description": "Production-grade AI agent toolkit. 37 specialist agents, 33 skills, 18 slash commands, and the NEXUS lifecycle framework. Covers web, mobile, SaaS, API, security, testing, growth, and design.",
+  "version": "1.0.0",
+  "author": {
+    "name": "Daan"
+  },
+  "skills": "./.claude/skills",
+  "agents": "./.claude/agents",
+  "commands": "./.claude/commands"
+}
